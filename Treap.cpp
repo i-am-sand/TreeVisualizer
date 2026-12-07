@@ -51,25 +51,19 @@ TreapNode* Treap::merge(TreapNode* left, TreapNode* right) {
 }
 
 void Treap::insert(int key) {
-	if (search(key) != nullptr) return;
-	root = insert(key, root, random_priority());
-}
-
-TreapNode* Treap::insert(int key, TreapNode* v, int priority) {
-	if (v == nullptr) {
-		return new TreapNode{key, priority, nullptr, nullptr};
+	TreapNode* left = nullptr;
+	TreapNode* right = nullptr;
+	split(root, key, left, right);
+  TreapNode* mn = right;
+	while (mn != nullptr && mn->left != nullptr) {
+		mn = mn->left;
 	}
-	if (priority > v->priority) {
-		TreapNode* node = new TreapNode{key, priority, nullptr, nullptr};
-		split(v, key, node->left, node->right);
-		return node;
+  if (mn != nullptr && mn->key == key) {
+		root = merge(left, right);
+		return;
 	}
-	if (key < v->key) {
-		v->left = insert(key, v->left, priority);
-	} else {
-		v->right = insert(key, v->right, priority);
-	}
-	return v;
+  TreapNode* node = new TreapNode{key, random_priority(), nullptr, nullptr};
+	root = merge(merge(left, node), right);
 }
 
 TreapNode* Treap::search(int key) {
@@ -100,19 +94,14 @@ TreapNode* Treap::next(int key) {
 }
 
 void Treap::erase(int key) {
-	root = erase(key, root);
-}
-
-TreapNode* Treap::erase(int key, TreapNode* v) {
-	if (v == nullptr) return nullptr;
-	if (key < v->key) {
-		v->left = erase(key, v->left);
-	} else if (key > v->key) {
-		v->right = erase(key, v->right);
-	} else {
-		TreapNode* res = merge(v->left, v->right);
-		delete v;
-		return res;
+	TreapNode* left = nullptr;
+	TreapNode* mid_right = nullptr;
+	split(root, key, left, mid_right);
+	TreapNode* mid = nullptr;
+	TreapNode* right = nullptr;
+	split(mid_right, key + 1, mid, right);
+	if (mid != nullptr) {
+		delete mid;
 	}
-	return v;
+	root = merge(left, right);
 }
