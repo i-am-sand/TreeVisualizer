@@ -191,67 +191,94 @@ void RB::erase(int key) {
 }
 
 void RB::erase_fix(RBNode* v, RBNode* par) {
-	while (v != root && (v != nullptr || !v->red)) {
+  while (v != root && (v == nullptr || !v->red)) {
     if (par == nullptr) break;
     if (par->red) {
       if (v == par->left) {
         RBNode* brother = par->right;
-        if (brother->right && brother->right->red) {
+        if (brother && brother->right && brother->right->red) {
           brother->red = true;
           par->red = false;
           brother->right->red = false;
           rotate_left(par);
           break;
-        } else if (brother->left && brother->left->red) {
+        } else if (brother && brother->left && brother->left->red) {
           par->red = false;
           rotate_right(brother);
           rotate_left(par);
           break;
         } else {
-          brother->red = true;
+          if (brother) brother->red = true;
           par->red = false;
           break;
         }
       } else {
         RBNode* brother = par->left;
-        if (brother->left && brother->left->red) {
+        if (brother && brother->left && brother->left->red) {
           brother->red = true;
           par->red = false;
           brother->left->red = false;
           rotate_right(par);
           break;
-        } else if (brother->right && brother->right->red) {
+        } else if (brother && brother->right && brother->right->red) {
           par->red = false;
           rotate_left(brother);
           rotate_right(par);
           break;
         } else {
-          brother->red = true;
+          if (brother) brother->red = true;
           par->red = false;
           break;
         }
       }
     } else {
-      RBNode* brother = par->left;
-      if (brother && brother->red) {
-        brother->red = false;
-        par->red = true;
-        rotate_right(par);
-      } else if (brother->left && brother->left->red) {
+      if (v == par->left) {
+        RBNode* brother = par->right;
+        if (brother && brother->red) {
+          brother->red = false;
+          par->red = true;
+          rotate_left(par);
+        } else if (brother && brother->right && brother->right->red) {
+          brother->right->red = false;
+          rotate_left(par);
+          break;
+        } else if (brother && brother->left && brother->left->red) {
+          brother->left->red = false;
+          rotate_right(brother);
+          rotate_left(par);
+          break;
+        } else {
+          if (brother) brother->red = true;
+          v = par;
+          par = par->parent;
+        }
+      } else {
+        RBNode* brother = par->left;
+        if (brother && brother->red) {
+          brother->red = false;
+          par->red = true;
+          rotate_right(par);
+        } else if (brother && brother->left && brother->left->red) {
           brother->left->red = false;
           rotate_right(par);
           break;
-      } else if (brother->right && brother->right->red) {
+        } else if (brother && brother->right && brother->right->red) {
           brother->right->red = false;
           rotate_left(brother);
           rotate_right(par);
           break;
-      } else {
-          brother->red = true;
+        } else {
+          if (brother) brother->red = true;
           v = par;
           par = par->parent;
+        }
       }
     }
   }
   if (v != nullptr) v->red = false;
+}
+
+void RB::clear() {
+  destroy(root);
+  root = nullptr;
 }

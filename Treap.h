@@ -1,3 +1,4 @@
+#pragma once
 
 struct TreapNode {
   int key;
@@ -15,6 +16,7 @@ public:
   void insert(int key);
   void erase(int key);
   TreapNode* get_root() const;
+  void clear();
 private:
   TreapNode* root;
   void split(TreapNode* v, int key, TreapNode*& left, TreapNode*& right);

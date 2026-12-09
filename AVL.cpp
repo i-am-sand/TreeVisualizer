@@ -160,3 +160,8 @@ void AVL::destroy(AVLNode* v) {
   destroy(v->right);
   delete v;
 }
+
+void AVL::clear() {
+  destroy(root);
+  root = nullptr;
+}

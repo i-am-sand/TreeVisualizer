@@ -1,3 +1,5 @@
+#pragma once
+
 struct RBNode {
 	int key;
 	bool red;
@@ -13,6 +15,7 @@ public:
 	void insert(int key);
 	void erase(int key);
 	RBNode* get_root() const;
+  void clear();
 
 private:
 	RBNode* root;

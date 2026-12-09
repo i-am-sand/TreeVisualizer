@@ -1,6 +1,6 @@
 #include "Splay.h"
 
-Splay::Splay() {}
+Splay::Splay(): root(nullptr) {}
 
 Splay::~Splay() {
   destroy(root);
@@ -167,13 +167,6 @@ SplayNode* Splay::find_max(SplayNode* v) {
   return v;
 }
 
-SplayNode* Splay::find_min(SplayNode* v) {
-  while (v->left != nullptr) {
-    v = v->left;
-  }
-  return v;
-}
-
 SplayNode* Splay::next(int key) {
   SplayNode* cur = root;
   SplayNode* ans = nullptr;
@@ -196,4 +189,9 @@ void Splay::destroy(SplayNode* v) {
   destroy(v->left);
   destroy(v->right);
   delete v;
+}
+
+void Splay::clear() {
+  destroy(root);
+  root = nullptr;
 }

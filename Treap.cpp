@@ -105,3 +105,8 @@ void Treap::erase(int key) {
 	}
 	root = merge(left, right);
 }
+
+void Treap::clear() {
+  destroy(root);
+  root = nullptr;
+}

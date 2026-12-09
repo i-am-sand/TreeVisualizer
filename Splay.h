@@ -1,3 +1,5 @@
+#pragma once
+
 struct SplayNode {
   int key;
   SplayNode* left, *right, *parent;
@@ -12,12 +14,12 @@ public:
   void insert(int key);
   void erase(int key);
   SplayNode* get_root() const;
+  void clear();
 private:
   SplayNode* root;
   void rotate_left(SplayNode* v);
   void rotate_right(SplayNode* v);
   void splay(SplayNode* v);
-  SplayNode* find_min(SplayNode* v);
   SplayNode* find_max(SplayNode* v);
   void destroy(SplayNode* v);
 };

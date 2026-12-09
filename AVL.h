@@ -12,6 +12,7 @@ class AVL {
     AVLNode* next(int key);
     void insert(int key);
     void erase(int key);
+    void clear();
     AVLNode* get_root() const;
   private:
     AVLNode* root = nullptr;
@@ -26,5 +27,4 @@ class AVL {
     void big_rotate_right(AVLNode*& v);
     AVLNode* find_min(AVLNode* v);
     void destroy(AVLNode* v);
-    int next_id = 1;
 };
