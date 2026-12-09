@@ -11,7 +11,7 @@ public:
   SplayNode* next(int key);
   void insert(int key);
   void erase(int key);
-  SplayNode* get_root();
+  SplayNode* get_root() const;
 private:
   SplayNode* root;
   void rotate_left(SplayNode* v);

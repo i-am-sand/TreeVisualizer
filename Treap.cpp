@@ -15,7 +15,7 @@ Treap::~Treap() {
 	destroy(root);
 }
 
-TreapNode* Treap::get_root() {
+TreapNode* Treap::get_root() const {
 	return root;
 }
 

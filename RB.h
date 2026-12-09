@@ -12,7 +12,7 @@ public:
 	RBNode* next(int key);
 	void insert(int key);
 	void erase(int key);
-	RBNode* get_root();
+	RBNode* get_root() const;
 
 private:
 	RBNode* root;

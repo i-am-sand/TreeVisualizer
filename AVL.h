@@ -12,7 +12,7 @@ class AVL {
     AVLNode* next(int key);
     void insert(int key);
     void erase(int key);
-    AVLNode* get_root();
+    AVLNode* get_root() const;
   private:
     AVLNode* root = nullptr;
     AVLNode* search(int key, AVLNode* v);

@@ -18,7 +18,7 @@ AVLNode* AVL::search(int key) {
   return search(key, root);
 }
 
-AVLNode* AVL::get_root() {
+AVLNode* AVL::get_root() const {
   return root;
 }
 

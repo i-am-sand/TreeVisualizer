@@ -6,7 +6,7 @@ Splay::~Splay() {
   destroy(root);
 }
 
-SplayNode* Splay::get_root() {
+SplayNode* Splay::get_root() const {
   return root;
 }
 
