@@ -62,8 +62,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
   layout_combo_ = new QComboBox(this);
   layout_combo_->addItem("Вид: Баланс ширина/высота", static_cast<int>(LayoutMode::Balanced));
-  layout_combo_->addItem("Вид: Классический In-Order", static_cast<int>(LayoutMode::InOrder));
-
+  
   fit_btn_ = new QPushButton("По размеру окна", this);
 
   btree_t_spin_ = new QSpinBox(this);

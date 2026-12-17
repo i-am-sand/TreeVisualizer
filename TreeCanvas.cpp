@@ -155,9 +155,9 @@ void NodeItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, QWidget
   if (!is_btree_) {
     bool is_sel = !selected_.empty() && selected_[0];
 
-    QColor fill("#ffffff");
-    QColor border("#334155");
-    QColor text_col("#0f172a");
+    QColor fill("#FFFCFF");
+    QColor border("#B9A4D8");
+    QColor text_col("#59466F");
 
     if (color_tag_ == "red") {
       fill = QColor("#dc2626");
@@ -171,9 +171,9 @@ void NodeItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, QWidget
 
     if (is_sel) {
       painter->setPen(Qt::NoPen);
-      painter->setBrush(QColor(37, 99, 235, 65));
+      painter->setBrush(QColor(220, 204, 242, 150));
+      border = QColor("#8E72B5");
       painter->drawEllipse(rect.adjusted(-5, -5, 5, 5));
-      border = QColor("#2563eb");
     }
 
     painter->setPen(QPen(border, is_sel ? 3.0 : 2.0));
@@ -183,8 +183,8 @@ void NodeItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, QWidget
     painter->setPen(text_col);
     painter->drawText(rect, Qt::AlignCenter, QString::number(keys_[0]));
   } else {
-    painter->setPen(QPen(QColor("#334155"), 2.0));
-    painter->setBrush(QColor("#f8fafc"));
+    painter->setPen(QPen(QColor("#B9A4D8"), 2.0));
+    painter->setBrush(QColor("#FFFCFF"));
     painter->drawRoundedRect(rect, 8.0, 8.0);
 
     int n = static_cast<int>(keys_.size());
@@ -196,16 +196,16 @@ void NodeItem::paint(QPainter* painter, const QStyleOptionGraphicsItem*, QWidget
 
       if (is_sel) {
         painter->setPen(Qt::NoPen);
-        painter->setBrush(QColor("#dbeafe"));
+        painter->setBrush(QColor("#DCCCF2"));
         painter->drawRoundedRect(cell.adjusted(2, 2, -2, -2), 5.0, 5.0);
       }
 
       if (i > 0) {
-        painter->setPen(QPen(QColor("#cbd5e1"), 1.5));
+        painter->setPen(QPen(QColor("#D8CBE8"), 1.5));
         painter->drawLine(QPointF(cell.left(), rect.top() + 3), QPointF(cell.left(), rect.bottom() - 3));
       }
 
-      painter->setPen(is_sel ? QColor("#1d4ed8") : QColor("#0f172a"));
+      painter->setPen(is_sel ? QColor("#624A85") : QColor("#59466F"));
       painter->drawText(cell, Qt::AlignCenter, QString::number(keys_[i]));
     }
   }
@@ -215,7 +215,7 @@ TreeCanvas::TreeCanvas(QWidget* parent)
     : QGraphicsView(parent), scene_(new QGraphicsScene(this)) {
   setScene(scene_);
   setRenderHint(QPainter::Antialiasing, true);
-  setBackgroundBrush(QColor("#e2e8f0"));
+  setBackgroundBrush(QColor("#F3EFFA"));
   setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
   setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
   setTransformationAnchor(QGraphicsView::NoAnchor);
@@ -240,7 +240,7 @@ void TreeCanvas::renderTree(const TreeManager& manager, LayoutMode mode, std::op
 
   if (root_id == -1 || nodes.empty()) {
     auto* text = scene_->addText("Дерево пустое. Вставьте ключ или сгенерируйте случайные вершины.");
-    text->setDefaultTextColor(QColor("#64748b"));
+    text->setDefaultTextColor(QColor("#8E72B5"));
     QFont f("Segoe UI", 12);
     text->setFont(f);
     QRectF br = text->boundingRect();
@@ -279,80 +279,70 @@ void TreeCanvas::renderTree(const TreeManager& manager, LayoutMode mode, std::op
     }
   }
 
-  // Горизонтальный зазор исключает касание и наложение соседних вершин
-  const double h_gap = 18.0;
+const double h_gap = (manager.get_kind() == TreeKind::SPLAY) ? 30.0 : 18.0;
 
-  if (mode == LayoutMode::InOrder) {
-    double cursor_x = 0.0;
-    auto assign_inorder = [&](auto& self, int u) -> void {
-      if (u == -1) return;
-      if (nodes[u].children.empty()) {
-        nodes[u].x = cursor_x + nodes[u].w / 2.0;
-        cursor_x += nodes[u].w + h_gap;
-        return;
-      }
-      if (!is_btree) {
-        self(self, nodes[u].left);
-        nodes[u].x = cursor_x + nodes[u].w / 2.0;
-        cursor_x += nodes[u].w + h_gap;
-        self(self, nodes[u].right);
-      } else {
-        for (int cid : nodes[u].children) {
-          self(self, cid);
-        }
-        double first_x = nodes[nodes[u].children.front()].x;
-        double last_x = nodes[nodes[u].children.back()].x;
-        nodes[u].x = (first_x + last_x) / 2.0;
-      }
-    };
-    assign_inorder(assign_inorder, root_id);
-  } else {
-    // Баланс ширина/высота: компактная контурная раскладка поддеревьев без наложений
-    auto calc_width = [&](auto& self, int u) -> double {
-      if (u == -1) return 0.0;
-      if (nodes[u].children.empty()) {
+auto calc_width = [&](auto& self, int u) -> double {
+    if (u == -1) return 0.0;
+
+    if (nodes[u].children.empty()) {
         nodes[u].subtree_w = nodes[u].w;
         return nodes[u].subtree_w;
-      }
-      double sum = 0.0;
-      for (size_t i = 0; i < nodes[u].children.size(); ++i) {
+    }
+
+    double sum = 0.0;
+
+    for (size_t i = 0; i < nodes[u].children.size(); ++i) {
         if (i > 0) sum += h_gap;
         sum += self(self, nodes[u].children[i]);
-      }
-      if (!is_btree && nodes[u].children.size() == 1) sum += nodes[u].w + h_gap;
-      nodes[u].subtree_w = std::max(nodes[u].w, sum);
-      return nodes[u].subtree_w;
-    };
+    }
 
-    auto assign_compact = [&](auto& self, int u, double left_edge) -> void {
-      if (u == -1) return;
-      if (nodes[u].children.empty()) {
+    if (!is_btree && nodes[u].children.size() == 1)
+        sum += nodes[u].w + h_gap;
+
+    nodes[u].subtree_w = std::max(nodes[u].w, sum);
+    return nodes[u].subtree_w;
+};
+
+auto assign_compact = [&](auto& self, int u, double left_edge) -> void {
+    if (u == -1) return;
+
+    if (nodes[u].children.empty()) {
         nodes[u].x = left_edge + nodes[u].subtree_w / 2.0;
         return;
-      }
-      double children_total = 0.0;
-      for (size_t i = 0; i < nodes[u].children.size(); ++i) {
+    }
+
+    double children_total = 0.0;
+
+    for (size_t i = 0; i < nodes[u].children.size(); ++i) {
         if (i > 0) children_total += h_gap;
         children_total += nodes[nodes[u].children[i]].subtree_w;
-      }
-      if (!is_btree && nodes[u].children.size() == 1) {
+    }
+
+    if (!is_btree && nodes[u].children.size() == 1) {
         const int child = nodes[u].children.front();
         const bool left = nodes[u].left != -1;
+
         self(self, child, left ? left_edge : left_edge + nodes[u].w + h_gap);
-        nodes[u].x = left ? left_edge + nodes[u].subtree_w - nodes[u].w / 2.0 : left_edge + nodes[u].w / 2.0;
+
+        nodes[u].x = left
+            ? left_edge + nodes[u].subtree_w - nodes[u].w / 2.0
+            : left_edge + nodes[u].w / 2.0;
+
         return;
-      }
-      double cur_x = left_edge + (nodes[u].subtree_w - children_total) / 2.0;
-      for (int cid : nodes[u].children) {
+    }
+
+    double cur_x = left_edge + (nodes[u].subtree_w - children_total) / 2.0;
+
+    for (int cid : nodes[u].children) {
         self(self, cid, cur_x);
         cur_x += nodes[cid].subtree_w + h_gap;
-      }
-      nodes[u].x = left_edge + nodes[u].subtree_w / 2.0;
-    };
+    }
 
-    calc_width(calc_width, root_id);
-    assign_compact(assign_compact, root_id, 0.0);
-  }
+    nodes[u].x = left_edge + nodes[u].subtree_w / 2.0;
+};
+
+calc_width(calc_width, root_id);
+assign_compact(assign_compact, root_id, 0.0);
 
   // Адаптивный вертикальный шаг: сохраняет пропорции между шириной и высотой дерева
   double min_x = 1e18, max_x = -1e18;
@@ -375,7 +365,7 @@ void TreeCanvas::renderTree(const TreeManager& manager, LayoutMode mode, std::op
   }
 
   // Отрисовка рёбер (слой 1)
-  QPen edge_pen(QColor("#64748b"), 2.0);
+  QPen edge_pen(QColor("#A58BCB"), 2.0);
   edge_pen.setCapStyle(Qt::RoundCap);
   for (const auto& u : nodes) {
     if (is_btree && !u.children.empty()) {
