@@ -83,7 +83,7 @@ void BTree::split_child(BTreeNode* parent, int idx, BTreeNode* y) {
 }
 
 void BTree::insert_non_full(BTreeNode* node, int key) {
-  int i = static_cast<int>(node->keys.size()) - 1;
+  int i = (node->keys.size()) - 1;
   if (node->leaf) {
     node->keys.push_back(0);
     while (i >= 0 && key < node->keys[i]) {
@@ -96,7 +96,7 @@ void BTree::insert_non_full(BTreeNode* node, int key) {
       --i;
     }
     ++i;
-    if (static_cast<int>(node->children[i]->keys.size()) == 2 * t - 1) {
+    if ((node->children[i]->keys.size()) == 2 * t - 1) {
       split_child(node, i, node->children[i]);
       if (key > node->keys[i]) {
         ++i;
@@ -141,7 +141,7 @@ void BTree::erase_node(BTreeNode* node, int key) {
   } else {
     if (node->leaf) return;
     bool flag = (idx == n);
-    if (static_cast<int>(node->children[idx]->keys.size()) < t) {
+    if ((node->children[idx]->keys.size()) < t) {
       fill(node, idx);
     }
     if (flag && idx > static_cast<int>(node->keys.size())) {
@@ -158,11 +158,11 @@ void BTree::erase_from_leaf(BTreeNode* node, int idx) {
 
 void BTree::erase_from_non_leaf(BTreeNode* node, int idx) {
   int k = node->keys[idx];
-  if (static_cast<int>(node->children[idx]->keys.size()) >= t) {
+  if ((node->children[idx]->keys.size()) >= t) {
     int pred = get_pred(node, idx);
     node->keys[idx] = pred;
     erase_node(node->children[idx], pred);
-  } else if (static_cast<int>(node->children[idx + 1]->keys.size()) >= t) {
+  } else if ((node->children[idx + 1]->keys.size()) >= t) {
     int succ = get_succ(node, idx);
     node->keys[idx] = succ;
     erase_node(node->children[idx + 1], succ);
